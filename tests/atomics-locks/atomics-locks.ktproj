@@ -1,0 +1,21 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+
+  <!-- Same-module functional test: compiles the atomicfu common (expect) + clr (actual) fragments
+       TOGETHER with a local main() into one MPP exe, so the calls are same-assembly and exercise the
+       real runtime behaviour without crossing the assembly boundary. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>DotKtX.AtomicFU.Tests.AtomicsLocks</AssemblyName>
+    <StartupObject>MainKt</StartupObject>
+    <DotKtKotcOptions>-opt-in=kotlin.concurrent.atomics.ExperimentalAtomicApi -opt-in=kotlin.contracts.ExperimentalContracts</DotKtKotcOptions>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Tag the library's common fragment as the expect (common) source set, and add both fragments +
+         the local main.kt (default-globbed) to the compile. -->
+    <DotKtCommon Include="../../src/DotKtX.AtomicFU/commonMain/kotlin/**/*.kt" />
+    <KotlinCompile Include="../../src/DotKtX.AtomicFU/commonMain/kotlin/**/*.kt" />
+    <KotlinCompile Include="../../src/DotKtX.AtomicFU/clrMain/kotlin/**/*.kt" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,23 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>DotKtX.AtomicFU</AssemblyName>
+    <PackageId>DotKtX.AtomicFU</PackageId>
+    <IsPackable>true</IsPackable>
+    <Version>0.9.3+0.33.0</Version>
+    <Authors>yutaka,JetBrains</Authors>
+    <Description>CLR port of kotlinx.atomicfu 0.33.0 for DotKt.</Description>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <DotKtKotcOptions>-opt-in=kotlin.concurrent.atomics.ExperimentalAtomicApi -opt-in=kotlin.contracts.ExperimentalContracts</DotKtKotcOptions>
+  </PropertyGroup>
+
+  <!-- Explicit source sets: DotKt.Sdk.Mpp's default common/ glob does not cover commonMain/. -->
+  <ItemGroup>
+    <DotKtCommon Include="commonMain/kotlin/**/*.kt" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="../../LICENSE.txt" Pack="true" PackagePath="/" />
+    <None Include="../../NOTICE.txt" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>

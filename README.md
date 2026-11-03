@@ -1,9 +1,19 @@
-# dotktx.atomicfu — kotlinx-atomicfu for the CLR
+# DotKtX.AtomicFU — kotlinx-atomicfu for the CLR
 
 A port of [kotlinx-atomicfu](https://github.com/Kotlin/kotlinx-atomicfu)'s runtime library to the
-**kotlin/clr** toolchain (`~/labo/kotlin.net`, Kotlin 2.4.0 → CIL), built as a real **Kotlin
+**DotKt Kotlin/CLR** toolchain, built as a real **Kotlin
 Multiplatform** library (`expect`/`actual`) via the **`DotKt.Sdk.Mpp`** SDK. Produces a single
-assembly: **`dist/dotktx.atomicfu.dll`** (dll only — no klib).
+assembly: **`artifacts/bin/DotKtX.AtomicFU/Release/net10.0/DotKtX.AtomicFU.dll`** (dll only — no klib), packaged as the NuGet package
+**`DotKtX.AtomicFU` 0.9.3** (upstream 0.33.0), built with DotKt **0.9.18**.
+
+Add `https://dotkt.utatane.dev/nuget/index.json` to your NuGet sources, then reference:
+
+```xml
+<PackageReference Include="DotKtX.AtomicFU" Version="0.9.3" />
+```
+
+The package depends on `DotKt.Stdlib` 0.9.18 or later. Its full package version is
+`0.9.3+0.33.0`; NuGet uses `0.9.3` for restore and the package filename.
 
 ## Why a runtime port (no compiler plugin)
 
@@ -18,13 +28,12 @@ already bound to `System.Threading.Interlocked` (lock-free Int/Long) / `System.T
 
 DotKt is single-target (CLR only), so MPP here is *one* compilation holding two source kinds:
 
-- `src/common/**` — the platform-agnostic `expect` declarations + the concrete inline RMW helpers,
+- `src/DotKtX.AtomicFU/commonMain/kotlin/**` — the platform-agnostic `expect` declarations + the concrete inline RMW helpers,
   atomic arrays, and `TraceBase`/`TraceFormat` (tagged as the common set via `-Xcommon-sources`).
-- `src/clr/**` — the CLR `actual`s (the wrapper bodies, Monitor locks, `SemaphoreSlim` parking).
+- `src/DotKtX.AtomicFU/clrMain/kotlin/**` — the CLR `actual`s (the wrapper bodies, Monitor locks, `SemaphoreSlim` parking).
 
-`DotKt.Sdk.Mpp` sets `DotKtMultiplatform=true`, which globs `common/**/*.kt` into the common
-fragment; one `kotc` pass emits one fully-actualized dll. See
-`~/labo/kotlin.net/docs/design-ktproj-mpp.md`.
+`DotKt.Sdk.Mpp` sets `DotKtMultiplatform=true`; the project explicitly tags
+`commonMain/kotlin/**/*.kt` with `DotKtCommon`. One `kotc` pass emits one fully-actualized dll.
 
 ## What's included (full parity + parking)
 
@@ -40,41 +49,39 @@ fragment; one `kotc` pass emits one fully-actualized dll. See
 
 ## Layout
 
+```text
+src/DotKtX.AtomicFU/
+  DotKtX.AtomicFU.ktproj
+  commonMain/kotlin/kotlinx/atomicfu/   expect + shared helpers/arrays/Trace
+  clrMain/kotlin/kotlinx/atomicfu/      CLR actual implementations
+tests/atomics-locks/                  same-module atomics + locks
+tests/parking/                        same-module parking + mutex
+tests/consumer/                       cross-module ProjectReference consumer
+scripts/                              build.sh, verify.sh, pack.sh
+artifacts/                            generated DLLs, packages, verification logs
+upstream/                             optional reference clone, not needed to build or pack
 ```
-global.json                            pins DotKt.Sdk.Mpp + DotKt.Sdk to 0.9.5 (msbuild-sdks)
-NuGet.config                           local package feed (~/labo/kotlin.net/build/nuget-feed)
-src/
-  dotktx.atomicfu.ktproj               Sdk="DotKt.Sdk.Mpp", OutputType=Library → dotktx.atomicfu.dll
-  common/kotlinx/atomicfu/             expect + platform-agnostic helpers/arrays/Trace
-    AtomicFUCommon.kt  TraceCommon.kt  TraceFormat.kt        (dot-free names on purpose — see findings)
-    locks/SynchronizedCommon.kt  locks/SynchronousMutex.kt  locks/ParkingSupportCommon.kt
-  clr/kotlinx/atomicfu/                CLR actuals
-    AtomicFU.kt  Trace.kt
-    locks/Synchronized.kt  locks/SynchronousMutex.kt  locks/ParkingSupport.kt  locks/NativeMutex.kt
-build.sh                               dotnet build (SDK) → dist/dotktx.atomicfu.dll
-verify.sh                              build + functional gates
-selftest/                             same-module MPP test: atomics + locks
-selftest-parking/                     same-module MPP test: parking + SynchronousMutex (cross-thread)
-test/                                 cross-module consumption demo (see test/README.md)
-dist/dotktx.atomicfu.dll              build output
-upstream/                             reference: the upstream kotlinx-atomicfu repo (untouched)
-```
+
+Sources derive from the local reference checkout of `Kotlin/kotlinx-atomicfu`, tag **0.33.0**.
+The Kotlin package remains `kotlinx.atomicfu`. NuGet IDs are case-insensitive, so version **0.9.3**
+separates the renamed CLR assembly from the previous lowercase assembly in **0.9.2**.
 
 ## Build & verify
 
-Prereqs: .NET SDK 10, and the local package feed at `~/labo/kotlin.net/build/nuget-feed` containing
-`DotKt.Sdk.Mpp`/`DotKt.Sdk`/`DotKt.Toolchain`/`DotKt.Stdlib` `0.9.5` (already present in that repo).
+Prereqs: .NET SDK 10, a JRE on PATH, and access to the DotKt NuGet feed for
+`DotKt.Sdk.Mpp`/`DotKt.Sdk`/`DotKt.Toolchain`/`DotKt.Stdlib` `0.9.18`.
 
 ```bash
-bash build.sh     # dotnet build src/dotktx.atomicfu.ktproj → dist/dotktx.atomicfu.dll
-bash verify.sh    # build + three functional gates, asserting stdout
+bash scripts/build.sh
+bash scripts/verify.sh
+bash scripts/pack.sh
+# Package: artifacts/packages/DotKtX.AtomicFU.0.9.3.nupkg
 ```
 
-`verify.sh` runs three asserted gates: **atomics + locks** and **parking + SynchronousMutex** (both
-same-module MPP, the latter incl. a genuine cross-thread `park`/`unpark` handshake), plus a
-**cross-module** gate — `test/consumer.ktproj` references the built `dotktx.atomicfu.dll` as a
-separate assembly and drives the full API through the round-trip (Kotlin-consuming-Kotlin) path. All
-three print `PASS`.
+`verify.sh` runs three asserted gates: **atomics + locks**, **parking + SynchronousMutex** (including
+cross-thread park/unpark), and the [cross-module consumer](tests/consumer/README.md), which references
+the library via `ProjectReference`. It compares program stdout with each case's `expected.txt`.
+Build logs and actual output are saved under `artifacts/verification/`.
 
 IL soundness (optional): `ilverify` reports the **entire core surface clean** — atomics, factories,
 Trace, `SynchronizedObject`/`synchronized`/`ReentrantLock`, `SynchronousMutex`, `ParkingSupport`/
@@ -94,7 +101,7 @@ As of 0.9.6-rc2 the **core cross-module consumption runs end-to-end** — atomic
 inline extensions, direct `value` get **and** set, `synchronized`, `withLock`, and cross-thread parking.
 
 As of **0.9.6-rc4, cross-module consumption is complete — the *entire* public API runs end-to-end**
-from a separate assembly (`test/consumer.ktproj`, an asserted gate): atomics, `update`/`getAndUpdate`,
+from a separate assembly (`tests/consumer/consumer.ktproj`, an asserted gate): atomics, `update`/`getAndUpdate`,
 `value` get+set, the generic factories `atomic<T?>(null)` **and** `atomicArrayOfNulls<T>`, the atomic
 arrays, `synchronized`, and `withLock`. All the issues this port surfaced (#16–#19, #25) are fixed;
 no residual toolchain gaps remain for the port.

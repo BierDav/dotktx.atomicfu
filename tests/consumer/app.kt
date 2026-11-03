@@ -1,8 +1,8 @@
-// Cross-module end-to-end consumer of dotktx.atomicfu.dll (referenced as a real .NET/Kotlin
+// Cross-module end-to-end consumer of DotKtX.AtomicFU.dll (referenced as a real .NET/Kotlin
 // assembly). Drives the full public API through the round-trip (Kotlin-consuming-Kotlin) path:
 // instance calls that dispatch virtually, direct property get/set, the inline extension helpers
 // update/getAndUpdate/withLock, generic factories (atomic<T?>, atomicArrayOfNulls<T>), and the
-// Monitor-backed locks. Single-threaded → deterministic; asserted by ../verify.sh.
+// Monitor-backed locks. Single-threaded → deterministic; asserted by ../../scripts/verify.sh.
 
 import kotlinx.atomicfu.atomic
 import kotlinx.atomicfu.atomicArrayOfNulls

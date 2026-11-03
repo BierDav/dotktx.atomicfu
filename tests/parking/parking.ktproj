@@ -1,0 +1,18 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+
+  <!-- Same-module functional test for parking + SynchronousMutex (incl. a genuine cross-thread
+       park/unpark handshake). Compiles the atomicfu common + clr fragments together with pmain(). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>DotKtX.AtomicFU.Tests.Parking</AssemblyName>
+    <StartupObject>PmainKt</StartupObject>
+    <DotKtKotcOptions>-opt-in=kotlin.concurrent.atomics.ExperimentalAtomicApi -opt-in=kotlin.contracts.ExperimentalContracts -opt-in=kotlinx.atomicfu.locks.ExperimentalThreadBlockingApi</DotKtKotcOptions>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <DotKtCommon Include="../../src/DotKtX.AtomicFU/commonMain/kotlin/**/*.kt" />
+    <KotlinCompile Include="../../src/DotKtX.AtomicFU/commonMain/kotlin/**/*.kt" />
+    <KotlinCompile Include="../../src/DotKtX.AtomicFU/clrMain/kotlin/**/*.kt" />
+  </ItemGroup>
+
+</Project>

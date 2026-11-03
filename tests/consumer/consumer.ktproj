@@ -1,0 +1,13 @@
+<Project Sdk="DotKt.Sdk.Mpp">
+  <!-- Cross-module consumption gate: references the MPP library via <ProjectReference>
+       and exercises its public API from a separate assembly (see README.md). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>DotKtX.AtomicFU.Tests.Consumer</AssemblyName>
+    <StartupObject>AppKt</StartupObject>
+    <DotKtKotcOptions>-opt-in=kotlin.concurrent.atomics.ExperimentalAtomicApi</DotKtKotcOptions>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/DotKtX.AtomicFU/DotKtX.AtomicFU.ktproj" />
+  </ItemGroup>
+</Project>
