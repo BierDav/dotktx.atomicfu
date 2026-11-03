@@ -4,7 +4,7 @@ A port of [kotlinx-atomicfu](https://github.com/Kotlin/kotlinx-atomicfu)'s runti
 **DotKt Kotlin/CLR** toolchain, built as a real **Kotlin
 Multiplatform** library (`expect`/`actual`) via the **`DotKt.Sdk.Mpp`** SDK. Produces a single
 assembly: **`artifacts/bin/DotKtX.AtomicFU/Release/net10.0/DotKtX.AtomicFU.dll`** (dll only — no klib), packaged as the NuGet package
-**`DotKtX.AtomicFU` 0.9.3** (upstream 0.33.0), built with DotKt **0.9.18**.
+**`DotKtX.AtomicFU` 0.9.3** (upstream 0.33.0), built with DotKt **0.9.19**.
 
 Add `https://dotkt.utatane.dev/nuget/index.json` to your NuGet sources, then reference:
 
@@ -12,7 +12,7 @@ Add `https://dotkt.utatane.dev/nuget/index.json` to your NuGet sources, then ref
 <PackageReference Include="DotKtX.AtomicFU" Version="0.9.3" />
 ```
 
-The package depends on `DotKt.Stdlib` 0.9.18 or later. Its full package version is
+The package depends on `DotKt.Stdlib` 0.9.19 or later. Its full package version is
 `0.9.3+0.33.0`; NuGet uses `0.9.3` for restore and the package filename.
 
 ## Why a runtime port (no compiler plugin)
@@ -69,7 +69,7 @@ separates the renamed CLR assembly from the previous lowercase assembly in **0.9
 ## Build & verify
 
 Prereqs: .NET SDK 10, a JRE on PATH, and access to the DotKt NuGet feed for
-`DotKt.Sdk.Mpp`/`DotKt.Sdk`/`DotKt.Toolchain`/`DotKt.Stdlib` `0.9.18`.
+`DotKt.Sdk.Mpp`/`DotKt.Sdk`/`DotKt.Toolchain`/`DotKt.Stdlib` `0.9.19`.
 
 ```bash
 bash scripts/build.sh
