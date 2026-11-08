@@ -4,16 +4,16 @@ A port of [kotlinx-atomicfu](https://github.com/Kotlin/kotlinx-atomicfu)'s runti
 **DotKt Kotlin/CLR** toolchain, built as a real **Kotlin
 Multiplatform** library (`expect`/`actual`) via the **`DotKt.Sdk.Mpp`** SDK. Produces a single
 assembly: **`artifacts/bin/DotKtX.AtomicFU/Release/net10.0/DotKtX.AtomicFU.dll`** (dll only — no klib), packaged as the NuGet package
-**`DotKtX.AtomicFU` 0.9.4** (upstream 0.33.0), built with DotKt **0.9.20**.
+**`DotKtX.AtomicFU` 0.9.5** (upstream 0.33.0), built with DotKt **0.9.22**.
 
 Add `https://dotkt.utatane.dev/nuget/index.json` to your NuGet sources, then reference:
 
 ```xml
-<PackageReference Include="DotKtX.AtomicFU" Version="0.9.4" />
+<PackageReference Include="DotKtX.AtomicFU" Version="0.9.5" />
 ```
 
-The package depends on `DotKt.Stdlib` 0.9.20 or later. Its full package version is
-`0.9.4+0.33.0`; NuGet uses `0.9.4` for restore and the package filename.
+The package depends on `DotKt.Stdlib` 0.9.22 or later. Its full package version is
+`0.9.5+0.33.0`; NuGet uses `0.9.5` for restore and the package filename.
 
 ## Why a runtime port (no compiler plugin)
 
@@ -69,19 +69,23 @@ separates the renamed CLR assembly from the previous lowercase assembly in **0.9
 ## Build & verify
 
 Prereqs: .NET SDK 10, a JRE on PATH, and access to the DotKt NuGet feed for
-`DotKt.Sdk.Mpp`/`DotKt.Sdk`/`DotKt.Toolchain`/`DotKt.Stdlib` `0.9.20`.
+`DotKt.Sdk.Mpp`/`DotKt.Sdk`/`DotKt.Toolchain`/`DotKt.Stdlib` `0.9.22`.
 
 ```bash
 bash scripts/build.sh
 bash scripts/verify.sh
 bash scripts/pack.sh
-# Package: artifacts/packages/DotKtX.AtomicFU.0.9.4.nupkg
+# Package: artifacts/packages/DotKtX.AtomicFU.0.9.5.nupkg
 ```
 
 `verify.sh` runs three asserted gates: **atomics + locks**, **parking + SynchronousMutex** (including
 cross-thread park/unpark), and the [cross-module consumer](tests/consumer/README.md), which references
 the library via `ProjectReference`. It compares program stdout with each case's `expected.txt`.
 Build logs and actual output are saved under `artifacts/verification/`.
+
+Validation on 2026-11-09: Release build and all three functional gates passed with
+.NET SDK `10.0.401` and DotKt SDK/Toolchain/Stdlib `0.9.22`. The `0.9.5+0.33.0`
+package was checked for its assembly, Stdlib dependency, license and notice files.
 
 IL soundness (optional): `ilverify` reports the **entire core surface clean** — atomics, factories,
 Trace, `SynchronizedObject`/`synchronized`/`ReentrantLock`, `SynchronousMutex`, `ParkingSupport`/
